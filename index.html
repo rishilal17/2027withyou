@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entering 2027 With You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-card: #111827;
+      --bg-glass: rgba(17, 24, 39, 0.72);
+      --gold: #e5c17b;
+      --gold-bright: #f8dfa3;
+      --gold-dim: rgba(229, 193, 123, 0.25);
+      --rose: #d48c94;
+      --text-main: #f3f0e8;
+      --text-muted: #a6adbb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: radial-gradient(circle at top, #131d36 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    main, header, footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hero Section */
+    header.hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .eyebrow {
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff6e0 0%, var(--gold) 55%, #c89b4b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .hero-sub {
+      max-width: 600px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Countdown */
+    .countdown {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .time-box {
+      background: var(--bg-glass);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 1.1rem 1.4rem;
+      min-width: 92px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .time-box span {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1;
+    }
+
+    .time-box small {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+
+    .celebrate-msg {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.4rem;
+      color: var(--gold-bright);
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--gold) 0%, #c69644 100%);
+      color: #111;
+      border: none;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(229, 193, 123, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+    }
+
+    /* Sections */
+    section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      color: var(--gold-bright);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Polaroid Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 2rem;
+    }
+
+    .polaroid {
+      background: #faf6ee;
+      color: #222;
+      padding: 0.85rem 0.85rem 1.4rem;
+      border-radius: 4px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .polaroid:nth-child(odd) { transform: rotate(-1.6deg); }
+    .polaroid:nth-child(even) { transform: rotate(1.6deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.04);
+      box-shadow: 0 20px 45px rgba(229, 193, 123, 0.25);
+      z-index: 3;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+      background: #ddd;
+    }
+
+    .polaroid-caption {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.35rem;
+      text-align: center;
+      margin-top: 0.8rem;
+      color: #2b2520;
+    }
+
+    .polaroid-date {
+      font-size: 0.72rem;
+      text-align: center;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Wax-Seal Letter */
+    .letter-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .envelope-box {
+      background: var(--bg-glass);
+      border: 1px solid var(--gold-dim);
+      border-radius: 18px;
+      padding: 3rem 2rem;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+
+    .envelope-box:hover { border-color: var(--gold); }
+
+    .wax-seal {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 1.2rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #b83244, #6e1423);
+      border: 3px solid #d48c94;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      color: var(--gold-bright);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.35s ease;
+    }
+
+    .envelope-box:hover .wax-seal { transform: scale(1.08) rotate(-6deg); }
+
+    .letter-content {
+      display: none;
+      text-align: left;
+      background: #fbf7ef;
+      color: #2b241d;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .letter-content.open { display: block; }
+
+    .letter-content h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: #7a1c2c;
+      margin-bottom: 1rem;
+    }
+
+    .letter-content p {
+      white-space: pre-line;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.28rem;
+      line-height: 1.75;
+    }
+
+    .letter-sign {
+      margin-top: 1.5rem;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.7rem;
+      text-align: right;
+      color: #7a1c2c;
+    }
+
+    /* Flip-Card Love Notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 210px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .flip-front {
+      background: var(--bg-glass);
+      border: 1px solid var(--gold-dim);
+    }
+
+    .flip-front span {
+      font-size: 2rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .flip-front h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: var(--gold-bright);
+    }
+
+    .flip-back {
+      background: linear-gradient(135deg, #241928 0%, #171e31 100%);
+      border: 1px solid var(--gold);
+      transform: rotateY(180deg);
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    /* 2027 Bucket List */
+    .bucket-list {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .bucket-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg-glass);
+      border: 1px solid var(--gold-dim);
+      padding: 1rem 1.3rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .bucket-item:hover { background: rgba(229, 193, 123, 0.08); }
+
+    .bucket-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      color: #111;
+    }
+
+    .bucket-item.done .bucket-check {
+      background: var(--gold);
+    }
+
+    .bucket-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Lightbox & Editor Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 50;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      background: #111827;
+      border: 1px solid var(--gold-dim);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    #lightbox-img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .editor-field {
+      margin-bottom: 1rem;
+    }
+
+    .editor-field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .editor-field input, .editor-field textarea {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--gold-dim);
+      color: var(--text-main);
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem 1.5rem 4rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(229, 193, 123, 0.12);
+    }
+
+    .footer-actions {
+      margin-top: 1rem;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks-canvas"></canvas>
+
+  <header class="hero">
+    <div class="eyebrow" id="hero-eyebrow"></div>
+    <h1 id="hero-title"></h1>
+    <p class="hero-sub" id="hero-subtitle"></p>
+
+    <div class="countdown" id="countdown">
+      <div class="time-box"><span id="days">00</span><small>Days</small></div>
+      <div class="time-box"><span id="hours">00</span><small>Hours</small></div>
+      <div class="time-box"><span id="minutes">00</span><small>Minutes</small></div>
+      <div class="time-box"><span id="seconds">00</span><small>Seconds</small></div>
+    </div>
+    <div class="celebrate-msg" id="celebrate-msg">Happy New Year 2027! ✨</div>
+
+    <div style="display:flex; gap:0.8rem; flex-wrap:wrap; justify-content:center;">
+      <a href="#memories" class="btn">Explore Our Memories</a>
+      <button class="btn btn-outline" id="launch-fireworks-btn">Launch Fireworks ✨</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="memories">
+      <div class="section-title">
+        <h2>Our Favorite Moments</h2>
+        <p>Click any polaroid to view the full memory</p>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <section id="letter">
+      <div class="section-title">
+        <h2>A Letter for 2027</h2>
+        <p>Break the wax seal to read</p>
+      </div>
+      <div class="letter-wrapper">
+        <div class="envelope-box" id="envelope-box">
+          <div class="wax-seal">27</div>
+          <p style="color: var(--gold-bright); font-family: 'Cormorant Garamond', serif; font-size: 1.35rem;">
+            Tap to open your New Year's letter
+          </p>
+        </div>
+        <div class="letter-content" id="letter-content">
+          <h3 id="letter-greeting"></h3>
+          <p id="letter-body"></p>
+          <div class="letter-sign" id="letter-sign"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes">
+      <div class="section-title">
+        <h2>Little Things I Love About You</h2>
+        <p>Tap each card to flip it over</p>
+      </div>
+      <div class="notes-grid" id="notes-grid"></div>
+    </section>
+
+    <section id="bucket-list">
+      <div class="section-title">
+        <h2>Our 2027 Bucket List</h2>
+        <p>Things I can't wait to do with you this year</p>
+      </div>
+      <div class="bucket-list" id="bucket-list-container"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p id="footer-text"></p>
+    <div class="footer-actions">
+      <button class="btn btn-outline" id="open-editor-btn" style="padding:0.5rem 1.1rem; font-size:0.78rem;">
+        ⚙️ Edit & Export HTML
+      </button>
+    </div>
+  </footer>
+
+  <!-- Photo Lightbox -->
+  <div class="modal" id="lightbox-modal">
+    <div class="modal-card" style="text-align:center;">
+      <button class="modal-close" id="close-lightbox">&times;</button>
+      <img id="lightbox-img" src="" alt="Memory" />
+      <h3 id="lightbox-caption" style="font-family:'Dancing Script', cursive; font-size:1.8rem; color:var(--gold-bright);"></h3>
+      <p id="lightbox-date" style="color:var(--text-muted); font-size:0.85rem; margin-top:0.25rem;"></p>
+      <p id="lightbox-story" style="margin-top:0.8rem; font-size:0.95rem;"></p>
+    </div>
+  </div>
+
+  <!-- Quick Editor Modal -->
+  <div class="modal" id="editor-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="close-editor">&times;</button>
+      <h3 style="font-family:'Cormorant Garamond', serif; font-size:1.8rem; color:var(--gold-bright); margin-bottom:1rem;">
+        Quick Customize & Export
+      </h3>
+      <div class="editor-field">
+        <label>Hero Title</label>
+        <input type="text" id="ed-title" />
+      </div>
+      <div class="editor-field">
+        <label>Hero Subtitle</label>
+        <input type="text" id="ed-subtitle" />
+      </div>
+      <div class="editor-field">
+        <label>Letter Greeting</label>
+        <input type="text" id="ed-greeting" />
+      </div>
+      <div class="editor-field">
+        <label>New Year's Letter</label>
+        <textarea rows="6" id="ed-letter"></textarea>
+      </div>
+      <div class="editor-field">
+        <label>Letter Signature</label>
+        <input type="text" id="ed-sign" />
+      </div>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1.2rem;">
+        <button class="btn" id="apply-edits-btn">Preview Changes</button>
+        <button class="btn btn-outline" id="download-html-btn">Download Updated index.html</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // CUSTOMIZE YOUR PAGE HERE
+    // Replace placeholder images with 'photos/your-pic.jpg'
+    // =========================================================
+    const SITE_CONFIG = {
+      eyebrow: "December 31, 2026 • Counting Down Together",
+      heroTitle: "Entering 2027 With You",
+      heroSubtitle: "Another year of laughs, late-night talks, adventures, and making my favorite memories with my favorite person.",
+      targetDate: "2027-01-01T00:00:00",
+      footerText: "Made with love for New Year 2027 ✨",
+      memories: [
+        {
+          image: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80",
+          caption: "Our Favorite Evening",
+          date: "2026",
+          story: "Add the story behind this photo here."
+        },
+        {
+          image: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
+          caption: "Weekend Getaway",
+          date: "2026",
+          story: "One of the best trips we took this year."
+        },
+        {
+          image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+          caption: "Golden Hour",
+          date: "2026",
+          story: "Everything feels calmer when I'm with you."
+        },
+        {
+          image: "https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=800&q=80",
+          caption: "Cheers to Us",
+          date: "December 2026",
+          story: "Ready for everything 2027 has in store."
+        }
+      ],
+      letter: {
+        greeting: "My Love,",
+        body: "As 2026 comes to a close, I just wanted to pause and tell you how grateful I am for you. Thank you for every laugh, every quiet moment, and every time you made an ordinary day feel special.\n\nI can't wait to see what 2027 brings us—more trips, more inside jokes, and more memories to add to this page. Happy New Year.",
+        signature: "Always yours"
+      },
+      loveNotes: [
+        { icon: "✨", title: "Your Smile", text: "It instantly makes even the longest day better." },
+        { icon: "🌙", title: "Late-Night Talks", text: "How we can talk about anything and lose track of time." },
+        { icon: "🧭", title: "Adventures Together", text: "Every trip feels like a story worth retelling." },
+        { icon: "💛", title: "How You Care", text: "The little thoughtful things you do without even realizing." }
+      ],
+      bucketList: [
+        "Take a spontaneous weekend trip together",
+        "Watch a sunrise and a sunset on the same day",
+        "Cook a full 3-course meal from scratch",
+        "Capture a photo together every single month of 2027",
+        "Try a brand-new hobby or class together"
+      ]
+    };
+
+    // --- Render Content ---
+    function renderPage() {
+      document.getElementById('hero-eyebrow').textContent = SITE_CONFIG.eyebrow;
+      document.getElementById('hero-title').textContent = SITE_CONFIG.heroTitle;
+      document.getElementById('hero-subtitle').textContent = SITE_CONFIG.heroSubtitle;
+      document.getElementById('footer-text').textContent = SITE_CONFIG.footerText;
+
+      document.getElementById('letter-greeting').textContent = SITE_CONFIG.letter.greeting;
+      document.getElementById('letter-body').textContent = SITE_CONFIG.letter.body;
+      document.getElementById('letter-sign').textContent = SITE_CONFIG.letter.signature;
+
+      // Gallery
+      const gallery = document.getElementById('gallery-grid');
+      gallery.innerHTML = '';
+      SITE_CONFIG.memories.forEach((m) => {
+        const card = document.createElement('div');
+        card.className = 'polaroid';
+        card.innerHTML = `
+          <img src="${m.image}" alt="${m.caption}" loading="lazy" />
+          <div class="polaroid-caption">${m.caption}</div>
+          <div class="polaroid-date">${m.date}</div>
+        `;
+        card.addEventListener('click', () => {
+          document.getElementById('lightbox-img').src = m.image;
+          document.getElementById('lightbox-caption').textContent = m.caption;
+          document.getElementById('lightbox-date').textContent = m.date;
+          document.getElementById('lightbox-story').textContent = m.story || '';
+          document.getElementById('lightbox-modal').classList.add('open');
+        });
+        gallery.appendChild(card);
+      });
+
+      // Love Notes
+      const notesGrid = document.getElementById('notes-grid');
+      notesGrid.innerHTML = '';
+      SITE_CONFIG.loveNotes.forEach((n) => {
+        const card = document.createElement('div');
+        card.className = 'flip-card';
+        card.innerHTML = `
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span>${n.icon}</span>
+              <h4>${n.title}</h4>
+            </div>
+            <div class="flip-back">
+              <p>${n.text}</p>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => card.classList.toggle('flipped'));
+        notesGrid.appendChild(card);
+      });
+
+      // Bucket List
+      const bucketContainer = document.getElementById('bucket-list-container');
+      bucketContainer.innerHTML = '';
+      const savedChecks = JSON.parse(localStorage.getItem('ny2027_bucket') || '{}');
+      SITE_CONFIG.bucketList.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bucket-item' + (savedChecks[idx] ? ' done' : '');
+        row.innerHTML = `
+          <div class="bucket-check">${savedChecks[idx] ? '✓' : ''}</div>
+          <span>${item}</span>
+        `;
+        row.addEventListener('click', () => {
+          row.classList.toggle('done');
+          const isDone = row.classList.contains('done');
+          row.querySelector('.bucket-check').textContent = isDone ? '✓' : '';
+          savedChecks[idx] = isDone;
+          localStorage.setItem('ny2027_bucket', JSON.stringify(savedChecks));
+        });
+        bucketContainer.appendChild(row);
+      });
+    }
+
+    // --- Countdown ---
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const target = new Date(SITE_CONFIG.targetDate).getTime();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById('countdown').style.display = 'none';
+        document.getElementById('celebrate-msg').style.display = 'block';
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+    }
+
+    // --- Wax Seal Letter ---
+    document.getElementById('envelope-box').addEventListener('click', () => {
+      document.getElementById('envelope-box').style.display = 'none';
+      document.getElementById('letter-content').classList.add('open');
+      burstFirework(window.innerWidth / 2, window.innerHeight / 3);
+    });
+
+    // --- Modals ---
+    document.getElementById('close-lightbox').addEventListener('click', () => {
+      document.getElementById('lightbox-modal').classList.remove('open');
+    });
+    document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox-modal') e.target.classList.remove('open');
+    });
+
+    document.getElementById('open-editor-btn').addEventListener('click', () => {
+      document.getElementById('ed-title').value = SITE_CONFIG.heroTitle;
+      document.getElementById('ed-subtitle').value = SITE_CONFIG.heroSubtitle;
+      document.getElementById('ed-greeting').value = SITE_CONFIG.letter.greeting;
+      document.getElementById('ed-letter').value = SITE_CONFIG.letter.body;
+      document.getElementById('ed-sign').value = SITE_CONFIG.letter.signature;
+      document.getElementById('editor-modal').classList.add('open');
+    });
+
+    document.getElementById('close-editor').addEventListener('click', () => {
+      document.getElementById('editor-modal').classList.remove('open');
+    });
+
+    document.getElementById('apply-edits-btn').addEventListener('click', () => {
+      SITE_CONFIG.heroTitle = document.getElementById('ed-title').value;
+      SITE_CONFIG.heroSubtitle = document.getElementById('ed-subtitle').value;
+      SITE_CONFIG.letter.greeting = document.getElementById('ed-greeting').value;
+      SITE_CONFIG.letter.body = document.getElementById('ed-letter').value;
+      SITE_CONFIG.letter.signature = document.getElementById('ed-sign').value;
+      renderPage();
+      document.getElementById('editor-modal').classList.remove('open');
+    });
+
+    document.getElementById('download-html-btn').addEventListener('click', () => {
+      document.getElementById('apply-edits-btn').click();
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+    });
+
+    // --- Canvas Fireworks ---
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstFirework(x, y) {
+      const colors = ['#f8dfa3', '#e5c17b', '#d48c94', '#ffffff', '#ffd166'];
+      for (let i = 0; i < 48; i++) {
+        const angle = (Math.PI * 2 * i) / 48;
+        const speed = 1.5 + Math.random() * 4.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 1.5 + Math.random() * 2.2
+        });
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035;
+        p.alpha *= 0.975;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFireworks);
+    }
+
+    document.getElementById('launch-fireworks-btn').addEventListener('click', () => {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          burstFirework(
+            canvas.width * (0.2 + Math.random() * 0.6),
+            canvas.height * (0.15 + Math.random() * 0.4)
+          );
+        }, i * 260);
+      }
+    });
+
+    // Subtle ambient firework every few seconds
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        burstFirework(
+          canvas.width * (0.15 + Math.random() * 0.7),
+          canvas.height * (0.1 + Math.random() * 0.35)
+        );
+      }
+    }, 5500);
+
+    // Init
+    renderPage();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    animateFireworks();
+  </script>
+</body>
+</html>
